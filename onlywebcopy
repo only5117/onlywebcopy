@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# onlywebcopy - website copy and file cleanup tool - (c) only5117
+
+VERSION="1.0.0"
+R=$'\e[31m' G=$'\e[32m' Y=$'\e[33m' B=$'\e[34m' M=$'\e[35m' C=$'\e[36m' D=$'\e[2m' W=$'\e[1m' N=$'\e[0m'
+LAST=""
+
+line() { echo "${D}--------------------------------------------------------------${N}"; }
+
+logo() {
+  local colors=("$R" "$Y" "$G" "$C" "$B" "$M") i=0 row
+  echo
+  while IFS= read -r row; do
+    printf '%s%s%s\n' "${colors[i % 6]}" "$row" "$N"
+    sleep 0.06
+    i=$((i + 1))
+  done <<'ART'
+   ██████╗ ███╗   ██╗██╗  ██╗   ██╗
+  ██╔═══██╗████╗  ██║██║  ╚██╗ ██╔╝
+  ██║   ██║██╔██╗ ██║██║   ╚████╔╝
+  ██║   ██║██║╚██╗██║██║    ╚██╔╝
+  ╚██████╔╝██║ ╚████║███████╗██║
+   ╚═════╝ ╚═╝  ╚═══╝╚══════╝╚═╝
+  ██╗    ██╗███████╗██████╗  ██████╗ ██████╗ ██████╗ ██╗   ██╗
+  ██║    ██║██╔════╝██╔══██╗██╔════╝██╔═══██╗██╔══██╗╚██╗ ██╔╝
+  ██║ █╗ ██║█████╗  ██████╔╝██║     ██║   ██║██████╔╝ ╚████╔╝
+  ██║███╗██║██╔══╝  ██╔══██╗██║     ██║   ██║██╔═══╝   ╚██╔╝
+  ╚███╔███╔╝███████╗██████╔╝╚██████╗╚██████╔╝██║        ██║
+   ╚══╝╚══╝ ╚══════╝╚═════╝  ╚═════╝ ╚═════╝ ╚═╝        ╚═╝
+ART
+}
+
+type_text() {
+  local text="$1" i
+  for ((i = 0; i < ${#text}; i++)); do
+    printf '%s' "${text:i:1}"
+    sleep 0.015
+  done
+  echo
+}
+
+menu() {
+  line
+  echo "  ${G}[1]${N} Copy web      ${D}download a website's public files${N}"
+  echo "  ${Y}[2]${N} Clean files   ${D}fix dated names, remove older duplicates${N}"
+  echo "  ${C}[3]${N} Help          ${D}examples and tips${N}"
+  echo "  ${R}[0]${N} Exit"
+  line
+}
+
+show_help() {
+  cat <<HELP
+
+${W}Copy web${N}
+  Enter a domain:        example.com
+  Or a folder on a site: example.com/docs/
+  Files are saved in:    ./example.com/
+
+${W}Clean files${N}
+  Enter the folder:      example.com
+  content.js_v=20261113c  ->  content.js
+  style.css?ver=2         ->  style.css
+  photo_2.jpg             ->  photo_2.jpg (unchanged)
+
+${W}Tips${N}
+  Back up your folder before cleaning. Older duplicates are deleted.
+  Press Ctrl+C to stop at any time.
+HELP
+}
+
+copy_web() {
+  command -v wget >/dev/null || { echo "${R}wget is not installed. Install it and try again.$N"; return; }
+  local url host
+  read -rp "${C}Domain (e.g. example.com): $N" url || return
+  url="${url#*://}"
+  [ -n "$url" ] || { echo "${R}No domain entered.$N"; return; }
+  host="${url%%/*}"
+  [[ $url == */* ]] || url="$url/"
+  echo "${D}Saving to $(pwd)/$host${N}"
+  if wget -m -p -np -e robots=off "https://$url"; then
+    echo "${G}Copy complete.$N"
+  else
+    echo "${Y}Finished with errors. Check the messages above.$N"
+  fi
+  if [ -d "$host" ]; then
+    LAST="$host"
+    echo "Files in folder: $(find "$host" -type f | wc -l | tr -d ' ')"
+    echo "Next: choose 2 to clean them."
+  fi
+}
+
+clean_files() {
+  local folder file clean extra renamed=0 removed=0
+  read -rp "${C}Folder (e.g. example.com)${LAST:+ [Enter = $LAST]}: $N" folder || return
+  folder="${folder:-$LAST}"
+  [ -d "$folder" ] || { echo "${R}Folder not found: ${folder:-none entered}$N"; return; }
+  while IFS= read -r file; do
+    clean="${file%[?@_]v*=*}"
+    [ -d "$clean" ] && continue
+    if [ "$clean" -nt "$file" ]; then
+      rm -- "$file" && { removed=$((removed + 1)); echo "  ${R}removed$N  $file"; }
+    else
+      if [ -f "$clean" ]; then extra=1; else extra=0; fi
+      if mv -f -- "$file" "$clean"; then
+        removed=$((removed + extra))
+        renamed=$((renamed + 1 - extra))
+        echo "  ${G}updated$N  $clean"
+      fi
+    fi
+  done < <(find "$folder" -type f \( -name '*[?@_]v=*' -o -name '*[?@_]ver=*' -o -name '*[?@_]version=*' \) | sort -V)
+  echo "${G}Done. Renamed: $renamed, duplicates removed: $removed$N"
+}
+
+logo
+type_text "${W}  onlywebcopy v$VERSION  |  Created by only5117${N}"
+echo "  Discord: https://discord.gg/TAhVqtr5JM (only_5117)"
+echo "  ${D}Copy only sites you own or have permission to copy.${N}"
+
+while true; do
+  menu
+  read -rp "${W}Choose an option: $N" choice || break
+  case "$choice" in
+    1) copy_web ;;
+    2) clean_files ;;
+    3) show_help ;;
+    0) break ;;
+    *) echo "${R}Please choose 1, 2, 3 or 0.$N" ;;
+  esac
+done
+type_text "${G}Thanks for using onlywebcopy. - only5117$N"
