@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# onlywebcopy - copy a website and clean file names - (c) only5117
+
+R=$'\e[31m' G=$'\e[32m' Y=$'\e[33m' B=$'\e[34m' M=$'\e[35m' C=$'\e[36m' W=$'\e[1m' N=$'\e[0m'
+
+logo() {
+  local colors=("$R" "$Y" "$G" "$C" "$B" "$M") i=0 line
+  echo
+  while IFS= read -r line; do
+    printf '%s%s%s\n' "${colors[i++]}" "$line" "$N"
+    sleep 0.08
+  done <<'ART'
+   ___        _
+  / _ \ _ __ | |_   _
+ | | | | '_ \| | | | |
+ | |_| | | | | | |_| |
+  \___/|_| |_|_|\__, |
+     W E B C O P|___/
+ART
+}
+
+type_text() {
+  local text="$1" i
+  for ((i = 0; i < ${#text}; i++)); do
+    printf '%s' "${text:i:1}"
+    sleep 0.02
+  done
+  echo
+}
+
+copy_web() {
+  command -v wget >/dev/null || { echo "${R}Please install wget first.$N"; return 1; }
+  read -rp "${C}Domain (e.g. example.com): $N" domain
+  domain="${domain#*://}"
+  domain="${domain%/}"
+  [ -n "$domain" ] || { echo "${R}No domain entered.$N"; return 1; }
+  if wget -m -p -np -e robots=off "https://$domain/"; then
+    echo "${G}Done. Now run option 2 to clean the files.$N"
+  else
+    echo "${Y}Finished with errors. Check the messages above.$N"
+  fi
+}
+
+clean_files() {
+  read -rp "${C}Folder (e.g. example.com): $N" folder
+  [ -d "$folder" ] || { echo "${R}Folder not found: $folder$N"; return 1; }
+  local file clean extra renamed=0 removed=0
+  while IFS= read -r file; do
+    clean="${file%[?@_]v*=*}"
+    [ -d "$clean" ] && continue
+    if [ "$clean" -nt "$file" ]; then
+      rm -- "$file" && removed=$((removed + 1))
+    else
+      if [ -f "$clean" ]; then extra=1; else extra=0; fi
+      mv -f -- "$file" "$clean" && { removed=$((removed + extra)); renamed=$((renamed + 1 - extra)); }
+    fi
+  done < <(find "$folder" -type f \( -name '*[?@_]v=*' -o -name '*[?@_]ver=*' -o -name '*[?@_]version=*' \) | sort -V)
+  echo "${G}Done. Renamed: $renamed, duplicates removed: $removed$N"
+}
+
+logo
+type_text "${W}Created by only5117 | Discord: https://discord.gg/TAhVqtr5JM$N"
+echo
+echo "  ${G}1)$N Copy web"
+echo "  ${Y}2)$N Clean files"
+echo
+read -rp "${W}Choose 1 or 2: $N" choice
+case "$choice" in
+  1) copy_web ;;
+  2) clean_files ;;
+  *) echo "${R}Invalid choice.$N"; exit 1 ;;
+esac
