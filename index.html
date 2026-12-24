@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>onlytools – terminal toolkit demo</title>
+<meta name="description" content="Try a simulated demo of onlytools, an open-source bash and curl multitool for websites, files, game panels and Cloudflare Tunnel.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#000;color:#eee;font:13px/1.4 "DejaVu Sans Mono",Menlo,Consolas,ui-monospace,monospace}
+body{display:flex;flex-direction:column;height:100dvh}
+#screen{flex:1;overflow:auto;padding:8px;cursor:text}
+#out{white-space:pre-wrap;word-break:break-word}
+#screen>div{overflow-wrap:anywhere}
+.b{color:#2f8cff}.d{color:#888}.l{color:#5fafff;font-weight:700}.g{color:#3ddc5a}.art{white-space:pre;line-height:1.15}
+#out .row{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:0;white-space:pre-wrap}
+form{display:flex;gap:8px;align-items:baseline}
+.ps{color:#5fafff;white-space:nowrap}
+input{flex:1;min-width:0;background:none;border:0;padding:0;color:#eee;font:inherit;font-size:16px;outline:none;caret-color:#fff}
+footer{display:flex;border-top:1px solid #222}
+footer>*{flex:1;text-align:center;padding:11px 4px;background:none;border:0;color:#ccc;font:inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="screen">
+<div class="d">Simulated demo: nothing really runs.</div>
+<div>$ <span id="cmd">bash &lt;(curl -fsSL https://raw.githubusercontent.com/only5117/tools/main/onlytools)</span></div>
+<div id="out" aria-live="polite"></div>
+<form id="f"><label class="ps" for="in">Select ›</label><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Command"></form>
+</div>
+<footer>
+<button id="copy" type="button">COPY CMD</button>
+<a href="https://github.com/only5117/tools">GITHUB</a>
+<a href="https://discord.gg/TAhVqtr5JM">DISCORD</a>
+</footer>
+<script>
+const DATA = {"WEB": [["Copy website", "site, page or section", "copy_web", 0], ["Website status", "online check with IP", "website_status", 0], ["My IP", "local and public", "my_ip", 0], ["Host website", "open a folder in a browser", "host_web", 0], ["Clean files", "fix dated names", "clean_files", 0], ["Folder info", "size and file count", "folder_info", 0]], "FILES": [["Clean files", "fix dated names", "clean_files", 0], ["Folder info", "size and file count", "folder_info", 0], ["Find by name", "in this folder", "find_name", 0], ["Search text", "in this folder", "find_text", 0], ["Find duplicates", "same content", "duplicates", 0], ["Create backup", "save a folder", "backup", 0], ["Restore backup", "everything", "restore", 0], ["Restore one file", "from a backup", "restore_one", 0], ["List copied sites", "where they are", "list_sites", 0], ["Delete old backups", "free space", "delete_backups", 0], ["Undo", "reverse last clean", "undo", 0], ["Redo", "apply it again", "redo", 0], ["Zip a folder", "make a .zip", "zip_folder", 0], ["Unzip a file", "asks before overwrite", "unzip_file", 0]], "CF": [["Install cloudflared", "2 methods", "cf_install", 0], ["Install service", "token or command", "cf_service", 1], ["Quick temporary link", "share a port", "cf_quick", 0], ["Status", "tunnel state", "cf_status", 0], ["Start", "start tunnel", "cf_start", 0], ["Stop", "stop tunnel", "cf_stop", 0], ["Restart", "restart tunnel", "cf_restart", 0], ["View logs", "recent messages", "cf_logs", 0], ["Uninstall service", "remove it", "cf_uninstall", 0]], "SETUP": [["Install requirements", "what onlytools needs", "install_deps", 0], ["Install basic requirements", "nano git zip unzip", "install_basic", 0], ["Activity log on/off", "save results", "toggle_log", 0]], "PANELS": [["Pterodactyl v1", "panel and Wings", "menu_pt1", 0], ["Pterodactyl v2", "panel and Wings", "menu_pt2", 0], ["Blueprint", "community, for v1", "menu_bp", 0], ["PufferPanel", "game panel", "menu_pp", 0], ["Pelican", "game panel", "menu_pl", 0]], "SERVERT": [["Docker manager", "containers", "menu_docker", 0], ["Firewall ports", "ufw rules", "menu_fw", 0], ["Database backup", "MariaDB and SQLite", "db_backup", 1], ["Server info", "system, IPs, panels", "server_info", 0], ["Monitor and services", "disk, RAM, speed", "menu_mon", 0], ["Restore database", "from a backup", "db_restore", 1], ["NGINX and SSL", "free certificate", "ngx_ssl", 1]], "HELPT": [["Quick start", "your first 3 steps", "help_start", 0], ["Copy a website", "with an example", "help_copy", 0], ["Game panels", "before you install", "help_panels", 0], ["Undo and backups", "get files back", "help_undo", 0], ["Cloudflare tunnel", "setup steps", "help_cf", 0], ["Fix a problem", "common errors", "help_fix", 0], ["Discord and GitHub", "support", "help_links", 0]], "M_PT1": [["Install panel", "official steps", "pt1_install", 1], ["Status", "services", "pt_status", 0], ["Restart", "panel services", "pt_restart", 1], ["Logs", "queue and panel", "pt_logs", 0], ["Backup", "database and files", "pt_backup", 1], ["Restore", "from a backup", "pt1_restore", 1], ["Update", "choose a v1 release", "pt1_update", 1], ["Uninstall", "asks about data", "pt1_uninstall", 1], ["Wings", "game server daemon", "menu_wings", 0]], "M_PT2": [["Install panel", "official steps", "pt2_install", 1], ["Status", "services", "pt_status", 0], ["Restart", "panel services", "pt_restart", 1], ["Logs", "queue and panel", "pt_logs", 0], ["Backup", "database and files", "pt_backup", 1], ["Restore", "from a backup", "pt2_restore", 1], ["Update", "choose a v2 release", "pt2_update", 1], ["Uninstall", "asks about data", "pt2_uninstall", 1], ["Wings", "game server daemon", "menu_wings", 0]], "M_WINGS": [["Install", "with Docker", "wings_install", 1], ["Configure", "paste panel command", "wings_configure", 1], ["Status", "service state", "wings_status", 0], ["Restart", "restart Wings", "wings_restart", 1], ["Logs", "recent messages", "wings_logs", 0], ["Update", "choose a release", "wings_update", 1], ["Uninstall", "asks about data", "wings_uninstall", 1]], "M_BP": [["Install", "for Pterodactyl v1", "bp_install", 1], ["Status", "and extensions", "bp_status", 0], ["Add extension", "free .blueprint file", "bp_add", 1], ["Remove extension", "by name", "bp_remove", 1], ["Restart", "panel services", "pt_restart", 1], ["Logs", "panel logs", "pt_logs", 0], ["Backup", "whole panel", "pt_backup", 1], ["Update", "latest Blueprint", "bp_update", 1], ["Uninstall", "clean panel files", "bp_uninstall", 1]], "M_PP": [["Install", "official packages", "pp_install", 1], ["Status", "service state", "pp_status", 0], ["Restart", "restart panel", "pp_restart", 1], ["Logs", "recent messages", "pp_logs", 0], ["Backup", "data and config", "pp_backup", 1], ["Restore", "from a backup", "pp_restore", 1], ["Update", "choose a version", "pp_update", 1], ["Uninstall", "asks about data", "pp_uninstall", 1]], "M_PL": [["Install", "panel only", "pl_install", 1], ["Status", "services", "pl_status", 0], ["Restart", "panel services", "pl_restart", 1], ["Logs", "queue and panel", "pl_logs", 0], ["Backup", "data and keys", "pl_backup", 1], ["Restore", "from a backup", "pl_restore", 1], ["Update", "choose a release", "pl_update", 1], ["Uninstall", "asks about data", "pl_uninstall", 1]], "M_DOCKER": [["Install Docker", "official script", "dk_install", 1], ["Status", "all containers", "dk_status", 1], ["Start", "a container", "dk_start", 1], ["Stop", "a container", "dk_stop", 1], ["Logs", "a container", "dk_logs", 1], ["Remove", "a container", "dk_remove", 1]], "M_FW": [["Status", "list rules", "fw_status", 1], ["Open preset", "panel and game ports", "fw_preset", 1], ["Open a port", "type it", "fw_port", 1], ["Delete rule", "by number", "fw_delete", 1], ["Turn on", "keeps SSH open", "fw_enable", 1], ["Turn off", "disable ufw", "fw_disable", 1], ["Ports in use", "and what uses them", "ports_used", 1], ["Open game ports", "templates or range", "game_open", 1], ["Close game ports", "templates or range", "game_close", 1]], "M_MON": [["Disk space", "what is using it", "disk_use", 0], ["RAM and CPU", "busiest processes", "res_use", 0], ["Running services", "list them", "svc_list", 0], ["Restart a service", "asks first", "svc_restart", 1], ["Speed test", "official Ookla", "speed_test", 0]]};
+const MAIN = [["Website Tools","copy, host, status","WEB"],["File Tools","search, backup, undo","FILES"],["Game and Host Panels","Debian and Ubuntu","PANELS"],["Server Tools","Docker, firewall, backup","SERVERT"],["Cloudflare Tunnel","connect your server","CF"],["Setup","requirements, log","SETUP"],["Help","short topic cards","HELPT"]];
+const LINK = {menu_pt1:"M_PT1",menu_pt2:"M_PT2",menu_wings:"M_WINGS",menu_bp:"M_BP",menu_pp:"M_PP",menu_pl:"M_PL",menu_docker:"M_DOCKER",menu_fw:"M_FW",menu_mon:"M_MON"};
+const SAMPLE = {
+  copy_web:["Website: example.com","Saving to ./example.com ...","✔ Saved. Clean the names, then host it?"],
+  website_status:["Website: example.com","ONLINE   https://example.com","HTTP: 200","IP:   203.0.113.10"],
+  host_web:["Folder: example.com","Port: 8080","Open: http://localhost:8080"],
+  clean_files:["  updated  style.css","  updated  content.js","✔ Done. Undo is available for 7 days."],
+  my_ip:["Local IPv4:  192.168.1.20 (private)","Public IPv4: 203.0.113.10"],
+  backup:["Folder: example.com","✔ Saved in ~/onlytools-backups"],
+  undo:["✔ Done: undo (3 files)"],
+  cf_service:["Paste your token (hidden): ••••••","✔ Service installed."],
+  cf_quick:["Public link: https://demo-words-here.trycloudflare.com","(A QR code appears in the real tool)"]
+};
+const screen_ = document.getElementById("screen"), out = document.getElementById("out"), input = document.getElementById("in");
+let stack = [], current = [];
+function line(text, cls){ const d=document.createElement("div"); d.textContent=text||"\u00a0"; if(cls) d.className=cls; out.appendChild(d); return d; }
+function row(n, label, desc){
+  const b=document.createElement("button"); b.type="button"; b.className="row";
+  const a=document.createElement("span"); a.className="b"; a.textContent=(n===0?"└ ":"├ ")+String(n).padStart(2)+"  ";
+  b.append(a, label);
+  if(desc){ const s=document.createElement("div"); s.className="d"; s.textContent="│     "+desc; b.append(s); }
+  b.onclick=()=>run(String(n)); out.appendChild(b);
+}
+function items(key){ return key==="MAIN" ? MAIN : DATA[key].map(e=>[e[0], e[1]+(e[3]?" · root":""), e[2], e[1]]); }
+function show(key, title, list){
+  current = list || items(key);
+  line(); line(title, "l");
+  current.forEach((e,i)=>row(i+1, e[0], e[1]));
+  row(0, key==="MAIN" ? "Exit" : "Back");
+  screen_.scrollTop = screen_.scrollHeight;
+}
+function open(key, title){ stack.push([key,title]); show(key,title); }
+function redraw(){ const [k,t,l]=stack[stack.length-1]; show(k,t,l); }
+function pick(e){
+  const [label,, target] = e;
+  if (DATA[target] || target==="MAIN") return open(target, label);
+  if (LINK[target]) return open(LINK[target], label);
+  line(); line("◆ "+label.toUpperCase(), "l");
+  const help = DATA.HELPT.some(h=>h[2]===target);
+  const sample = SAMPLE[target] || (help ? ["Open this topic in the real tool to read the card."] : ["In the real tool, this would now run on your device.","It asks before changing or deleting anything important."]);
+  sample.forEach(t=>line("  "+t, t.startsWith("✔") ? "g" : ""));
+  redraw();
+}
+function run(value){
+  const v=value.trim(); if(!v) return;
+  line("› "+v, "d");
+  if (v==="clear"){ out.textContent=""; return redraw(); }
+  if (v==="back" || v==="0"){
+    if (stack.length>1){ stack.pop(); return redraw(); }
+    line("Demo: reload the page to start again.", "d"); return redraw();
+  }
+  if (/^\d+$/.test(v)){ const e=current[Number(v)-1]; if(e) return pick(e); line("No such number.", "d"); return redraw(); }
+  const q=v.toLowerCase(), found=[];
+  for (const [key, list] of Object.entries(DATA)) list.forEach(e=>{
+    if (!LINK[e[2]] && (e[0]+" "+e[1]).toLowerCase().includes(q)) found.push([e[0], e[1], e[2]]);
+  });
+  if (!found.length){ line('No tool matches "'+v+'".', "d"); return redraw(); }
+  stack.push(["SEARCH","Search results",found]); redraw();
+}
+document.getElementById("f").onsubmit=ev=>{ ev.preventDefault(); run(input.value); input.value=""; };
+document.getElementById("copy").onclick=async ev=>{
+  const code=document.getElementById("cmd");
+  try { await navigator.clipboard.writeText(code.textContent); ev.target.textContent="COPIED"; }
+  catch { getSelection().selectAllChildren(code); ev.target.textContent="SELECTED"; }
+};
+["╔═╗╔╗╔╦  ╦ ╦╔╦╗╔═╗╔═╗╦  ╔═╗","║ ║║║║║  ╚╦╝ ║ ║ ║║ ║║  ╚═╗","╚═╝╝╚╝╩═╝ ╩  ╩ ╚═╝╚═╝╩═╝╚═╝"].forEach(t=>line(t,"b art"));
+line("by only5117", "d");
+open("MAIN","MAIN MENU");
+screen_.scrollTop = 0;
+</script>
+</body>
+</html>
