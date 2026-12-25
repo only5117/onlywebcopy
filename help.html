@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>onlytools Help</title><meta name="description" content="Beginner guide to onlytools: copy websites, Cloudflare Tunnel, Tailscale, game panels, backups and fixes.">
+<style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#000;color:#ddd;font:14px/1.6 "DejaVu Sans Mono",Menlo,Consolas,monospace}main{max-width:720px;margin:0 auto;padding:12px}
+a{color:#5fafff}.btn,button{background:#0d2a52;color:#fff;border:0;border-radius:6px;padding:8px 11px;font:inherit;text-decoration:none;cursor:pointer;display:inline-block;margin:0 4px 6px 0}
+h1{color:#3b93ff;margin:10px 0 0;font-size:24px}h2{color:#3b93ff;font-size:16px;border-bottom:1px solid #235;padding-bottom:4px;margin-top:28px}
+input{width:100%;background:#050a12;color:#fff;border:1px solid #2b5590;border-radius:6px;padding:11px;font:inherit;font-size:16px}
+details{background:#080d15;border:1px solid #182a44;border-radius:8px;padding:10px 12px;margin:8px 0}summary{cursor:pointer;color:#9fccff;font-weight:700}ol{padding-left:22px;margin:8px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#000;border:1px solid #1d3a22;border-radius:6px;padding:8px;color:#4ee06a;margin:8px 0 6px}[hidden]{display:none!important}.d{color:#8b949e}</style></head><body><main>
+<a class="btn" href="index.html">◀ Back to demo</a><a class="btn" href="https://discord.gg/TAhVqtr5JM">Discord help</a><a class="btn" href="https://github.com/only5117/tools">GitHub</a>
+<h1>onlytools Help</h1><p>New here? Start at the top. Tap a question to open it, then copy any green command.</p>
+<input id="q" type="search" placeholder="Search: copy, tunnel, port, backup..." aria-label="Search help"><nav id="nav"></nav><div id="list"></div><p id="none" hidden>Nothing found. Try one word, or ask on Discord.</p></main>
+<script>
+const U="https://raw.githubusercontent.com/only5117/tools/main/onlytools",RUN="bash <(curl -fsSL "+U+")",ROOT="sudo bash -c 'bash <(curl -fsSL "+U+")'";
+// [question, explanation, steps, command]
+const H={
+"Start here":[["What is onlytools?","A menu of tools for your terminal. You type a number instead of remembering long commands."],
+["How do I run it?","A terminal is the app where you type commands. On Android, that can be Termux.",["Open your terminal","Paste the command and press Enter","Type a number and press Enter","Type 0 to go back"],RUN],
+["What does root mean?","Root is the administrator account on Linux. Server tools need it because they change the system.",0,ROOT]],
+"Websites":[["How do I copy a website?","Saves public pages and files into a folder.",["Website Tools","Copy website","Pick: whole, page, section or all in one","Type the address, such as example.com"]],
+["Can it copy any website?","No. It can miss pages behind a login and content loaded by JavaScript. It can't get server code, and some sites block it. Copy only sites you're allowed to."],
+["How do I check a site is online?","Shows ONLINE or OFFLINE, the HTTP code and IP.",["Website Tools","Website status","Type example.com or localhost:8080"]],
+["How do I open my copy?","Hosting shows the folder in your browser.",["Website Tools","Host website","Choose the folder","Press Enter for port 8080","Open the link shown; Ctrl+C stops it"]]],
+"Cloudflare and Tailscale":[["How do I put my server online?","Cloudflare Tunnel gives your server a public address.",["Create a tunnel in the Cloudflare dashboard","Cloudflare Tunnel > Install service","Paste the token","Add a public hostname in the dashboard"]],
+["Do I need systemd or KVM?","Not for Cloudflare Tunnel. Without systemd it can run in the background until reboot."],
+["How do I use Tailscale?","Tailscale is a private network between your own devices.",["Tailscale > Install","Tailscale > Connect","Open the login link and approve","Status and IP shows your address"]]],
+"Game panels":[["Which panels are there?","Pterodactyl v1 and v2, PufferPanel, Pelican and Blueprint. A panel is a website for managing game servers."],
+["What do I need?","Ubuntu 22.04 or 24.04, or Debian 12 or 13, with root and systemd. 2 GB RAM is recommended. Installs are not yet tested on a real server, so use a spare one first."],
+["How do I open game ports?","Ports let players reach your server.",["Server Tools > Firewall ports","Open game ports","Pick a game or type a range"]]],
+"Files and backups":[["How do I back up a folder?","Backups are saved in ~/onlytools-backups.",["File Tools","Create backup","Type the folder name"]],
+["Can I undo a change?","Undo reverses Clean files for 7 days.",["File Tools","Undo, or Redo"]]],
+"Fix a problem":[["A tool is missing","Say yes when asked to install it.",["Install & Manage","Install requirements"]],
+["It says root needed","Exit and start again with sudo.",0,ROOT],
+["The port is busy","Choose another, such as 8081. Server Tools > Firewall ports shows what is using it."],
+["A panel install failed","Read the Fix line. For Pterodactyl or Pelican, choose Install again to resume."],
+["It doesn't work in Termux","Website and file tools are meant to work. Server and panel tools need a Linux server.",0,"pkg install curl wget python"]]};
+const el=(t,x,p)=>{const e=document.createElement(t);if(x)e.textContent=x;p&&p.append(e);return e},L=document.getElementById("list"),N=document.getElementById("nav");
+Object.entries(H).forEach(([name,items],n)=>{const s=el("section",0,L);s.id="s"+n;el("h2",name,s);const a=el("a",name,N);a.href="#s"+n;a.className="btn";
+for(const [q,text,steps,cmd] of items){const d=el("details",0,s);el("summary",q,d);el("p",text,d);if(steps){const o=el("ol",0,d);steps.forEach(x=>el("li",x,o))}
+if(cmd){const pre=el("pre",cmd,d),b=el("button","Copy command",d);b.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);b.textContent="Copied ✔"}catch{getSelection().selectAllChildren(pre);b.textContent="Selected"}}}}});
+document.getElementById("q").oninput=e=>{const v=e.target.value.toLowerCase().trim();let all=0;for(const s of L.children){let n=0;for(const d of s.querySelectorAll("details")){d.hidden=!d.textContent.toLowerCase().includes(v);d.open=!!v&&!d.hidden;if(!d.hidden)n++}s.hidden=!n;all+=n}N.hidden=!!v;document.getElementById("none").hidden=all>0};
+</script></body></html>
